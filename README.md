@@ -1,32 +1,50 @@
-# stolnk-skill — Push AI Output Straight to Your iPhone
+# stolnk-skill — Push AI Output Straight to Any of Your Devices
 
-> Give Claude Code, Cursor, Codex, Antigravity, or any terminal agent the ability to send **HTML reports, interactive pages, Markdown docs, or any file** directly to your iPhone via [Stolnk](https://stolnk.com).
+> Give Claude Code, Cursor, Codex, Antigravity, or any terminal agent the ability to send **HTML reports, interactive pages, Markdown docs, folders, or any file** directly to your **iPhone, Android, Mac, Windows, or Linux** device via [Stolnk](https://stolnk.com) (v1.1.0+).
 
-![Push AI-generated HTML straight to your iPhone via Stolnk](./assets/demo.gif)
+![Push AI-generated HTML straight to your phone via Stolnk](./assets/demo.gif)
 
 ```bash
+# Works out of the box with curl (zero config):
 curl --fail-with-body -F "file=@report.html" https://yourname.stolnk.com
+
+# Or automatically upgraded with standalone stolnk-cli (LAN / same-account STUN P2P + E2E + 20 GB + default inbox):
+/Applications/Stolnk.app/Contents/MacOS/stolnk-cli send report.html   # macOS
+stolnk-cli send report.html                                          # Linux / PATH
+"%LOCALAPPDATA%\Programs\Stolnk\stolnk-cli.exe" send report.html     # Windows
 ```
 
-No environment variables, no API keys, no messaging apps, no zip files, no AirDrop range limits, no cables.
-HTML renders natively as a web page on your iPhone; Markdown renders formatted—even if your phone was offline when the agent finished.
+No environment variables, no API keys, no messaging apps, no cables.
+HTML renders natively as a web page on mobile; Markdown renders formatted—even if the target device was offline when the agent finished.
 
 ---
 
 ## Why?
 
-When your AI agent generates a rich HTML dashboard, research report, or Markdown summary on your computer, reading it on your phone usually means emailing it to yourself, dropping it in Slack/WeChat (where HTML opens as raw source code), or wrestling with cloud drives.
+When your AI agent generates a rich HTML dashboard, research report, or Markdown summary on your computer, reading it on your phone or moving it to another machine usually means emailing it to yourself, dropping it in Slack/WeChat (where HTML opens as raw source code), or wrestling with cloud drives.
 
 With **Stolnk** + `stolnk-push`:
-1. Your iPhone gets a permanent inbox address: `yourname.stolnk.com` ([Download on the App Store](https://apps.apple.com/app/id6798472788)).
-2. Tell your AI agent: *"Generate an HTML summary of today's PRs and send it to `yourname.stolnk.com`."*
-3. Open Stolnk on your iPhone → read the rendered page directly in **Received**.
+1. Every device (iOS, Android, macOS, Windows, Linux) gets a permanent inbox address: `yourname.stolnk.com` ([Download Stolnk](https://stolnk.com/download)).
+2. Tell your AI agent: *"Generate an HTML summary of today's PRs and send it to my phone."*
+3. Open Stolnk on your phone or computer → read the rendered page directly in **Received**.
+
+---
+
+## Two-Tier Transport (Automatic)
+
+| Mode | When used | Capabilities |
+| :--- | :--- | :--- |
+| **Stolnk CLI (`stolnk-cli`)** (Preferred) | Bundled with Stolnk on macOS (`/Applications/Stolnk.app/Contents/MacOS/stolnk-cli`), Windows (`%LOCALAPPDATA%\Programs\Stolnk\stolnk-cli.exe`), and Linux (`/usr/bin/stolnk-cli`) | **LAN WebRTC & same-account STUN P2P direct first** → auto cloud E2E fallback, up to **2 GB / 20 GB**, folders auto-zipped, multi-file batch, uses saved default inbox |
+| **Direct `curl`** (Fallback) | Any machine without Stolnk Desktop | Zero dependencies, 1 file per request up to **95 MiB** |
+
+### Companion URLs per Device
+- **Inbox**: `https://yourname.stolnk.com`
+- **Shared Clipboard**: `https://yourname.stolnk.com/clip` (live two-way sync across all signed-in devices & browsers)
+- **Download Links Hub**: `https://yourname.stolnk.com/link` (all active public download links in one page)
 
 ---
 
 ## Install (Zero Config)
-
-No environment variables or accounts to configure—the skill teaches your AI the exact upload protocol, and you simply mention your `yourname.stolnk.com` address (or let the AI ask once).
 
 ### Claude Code / Antigravity / Agent Skills Standard
 
@@ -40,49 +58,49 @@ git clone https://github.com/landar26/stolnk-skill.git ~/.claude/skills/stolnk-p
 git clone https://github.com/landar26/stolnk-skill.git .claude/skills/stolnk-push
 ```
 
+Update anytime with:
+
+```bash
+git -C ~/.claude/skills/stolnk-push pull
+```
+
 ### Cursor
 
 Copy `SKILL.md` into `.cursor/rules/stolnk-push.mdc` (or reference it in your Cursor rules).
 
-> **Tip**: If you don't want to type your address every time, add a single line like `My Stolnk inbox is yourname.stolnk.com` to your `CLAUDE.md`, Cursor Rules, or agent memory.
-
-### Standalone CLI (optional)
-
-```bash
-chmod +x scripts/stolnk-push.sh
-./scripts/stolnk-push.sh ./report.html yourname.stolnk.com
-```
+> **Tip**: With Stolnk Desktop installed, set your default inbox once and the AI will send directly without asking. Without it, add `My Stolnk inbox is yourname.stolnk.com` to your `CLAUDE.md` or Cursor Rules.
 
 ---
 
 ## Example Prompts
 
-- *"Turn this analysis into a clean mobile-friendly HTML report and send it to `ryan.stolnk.com`."*
-- *"Summarize the git diff into Markdown and push it to my iPhone."*
-- *"Export this chart as a standalone HTML file and send it to my Stolnk inbox."*
+- *"Turn this analysis into a clean mobile-friendly HTML report and send it to my phone."*
+- *"Summarize the git diff into Markdown and push it to `ryan.stolnk.com`."*
+- *"Export this chart as a standalone HTML file and send it to my Android / iPhone / Mac."*
 
 ---
 
 ## Limits & Privacy
 
-- **Limit**: One file per request, up to **95 MiB** via `curl`. (For files up to 20 GB, drop them on `https://yourname.stolnk.com` in any browser.)
-- **Privacy (honestly described)**: Browser uploads are end-to-end encrypted in your browser before leaving your device. Terminal (`curl`) uploads arrive over HTTPS at Stolnk's edge worker and are immediately encrypted with your iPhone's Secure Enclave public key before storage—so plaintext exists in edge memory for the duration of that single request. Don't use `curl` for raw secrets; use the browser send page for full client-side E2E encryption.
+- **Stolnk Desktop CLI**: End-to-end encrypted locally before leaving your machine, preferring direct LAN transfer on the same Wi-Fi and STUN P2P between your own signed-in devices across networks (zero relay quota used), with automatic cloud E2E fallback up to **2 GB Free / 20 GB Pro** (300 GB/mo pooled across your email account).
+- **Direct `curl` fallback**: One file per request up to **95 MiB**. Arrives over HTTPS at Stolnk's edge worker and is immediately encrypted with the recipient device's public key before storage—plaintext exists in edge memory for the duration of that single request. Don't use `curl` for raw secrets; use Stolnk Desktop or the browser send page for full client-side E2E encryption.
 
 ---
 
 ## 中文说明
 
-让 Claude Code、Cursor、Codex、Antigravity 或任何命令行 AI Agent，直接把生成的 **HTML 报告、交互页面、Markdown 文档或任意文件**一键推送到你的 iPhone。
+让 Claude Code、Cursor、Codex、Antigravity 或任何命令行 AI Agent，直接把生成的 **HTML 报告、交互页面、Markdown 文档、文件夹或任意文件**一键推送到你的 **iPhone、Android、Mac、Windows 或 Linux** 设备。
 
 ### 为什么好用？
-- **零配置**：不需要设环境变量、不需要 API Key、不需要装 SDK，底层只依赖系统自带的 `curl`。
-- AI 写好的 HTML 报告发到微信/邮箱往往只能看源码或打包解压；发到 Stolnk 后，iPhone 上打开**直接按网页渲染**，Markdown 自动排版。
-- 手机离线或锁屏也能发，文件加密暂存，下次打开 Stolnk 自动到达「收到的文件」文件夹。
+- **零配置**：不需要设环境变量、不需要 API Key，装完 Skill 即可用。
+- **全平台互通 & 自动升级传输**：本机安装了 Stolnk 桌面端时，AI 会自动优先调用桌面端 CLI——支持**局域网满速直连**与**同账号跨网 STUN P2P 直连**（不耗中转流量）、**端到端加密**、**20 GB 大文件**、**文件夹自动打包**，且直接复用默认收件箱。
+- **未装桌面端无缝兜底**：自动回退到系统自带的 `curl`（≤ 95 MiB），任意终端即刻可用。
+- **原生移动端阅读 & 配套入口**：HTML 报告在手机上直接按网页渲染，Markdown 自动排版；同时配套 `yourname.stolnk.com/clip`（共享剪贴板）与 `yourname.stolnk.com/link`（下载链接汇总页）。
 
 ### 快速使用
-1. 在 App Store 免费下载 [Stolnk](https://apps.apple.com/app/id6798472788)，选一个专属收件地址 `yourname.stolnk.com`。
+1. 在 iPhone / Android / Mac / Windows / Linux 安装 [Stolnk](https://stolnk.com/download)，选一个专属收件地址 `yourname.stolnk.com`。
 2. 把本仓库克隆到 `~/.claude/skills/stolnk-push`（或复制 `SKILL.md` 到 Cursor Rules）。
-3. 直接对 AI 说：**「把这份分析做成适合手机阅读的 HTML 报告，发到 `yourname.stolnk.com`」**（如果不想每次都说地址，也可以写进自己的 `CLAUDE.md` 或 Cursor Rules 里）。
+3. 直接对 AI 说：**「把这份分析做成适合手机阅读的 HTML 报告，发到我手机上」**。
 
 ---
 
