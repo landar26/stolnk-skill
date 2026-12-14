@@ -4,6 +4,7 @@ description: Send files or folders to any of the user's Stolnk devices (iPhone, 
 ---
 
 # Stolnk Push & Workspace (`stolnk-push`)
+<!-- stolnk-skill-version: 2.0.0 -->
 
 Push files or folders straight to any of the user's devices (**iPhone, Android, macOS, Windows, or Linux**) via Stolnk (`https://<name>.stolnk.com`), inspect same-account workspace directory trees, deliver files into specific subdirectories, and organize/rename files when a same-account device is online.
 
