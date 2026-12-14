@@ -8,10 +8,12 @@
 # Works out of the box with curl (zero config):
 curl --fail-with-body -F "file=@report.html" https://yourname.stolnk.com
 
-# Or automatically upgraded with standalone stolnk-cli (LAN / same-account STUN P2P + E2E + 20 GB + default inbox):
-/Applications/Stolnk.app/Contents/MacOS/stolnk-cli send report.html   # macOS
-stolnk-cli send report.html                                          # Linux / PATH
-"%LOCALAPPDATA%\Programs\Stolnk\stolnk-cli.exe" send report.html     # Windows
+# Or automatically upgraded with standalone stolnk-cli (LAN / same-account STUN P2P + E2E + 20 GB + subdir delivery + online workspace organization):
+stolnk-cli devices                                                   # List same-account devices
+stolnk-cli tree --to myphone                                         # Inspect workspace folders (works offline)
+stolnk-cli send report.html --to myphone --dir "reading/ai"          # Deliver straight into a subdirectory
+stolnk-cli ls --to myphone --depth 2                                 # Browse files & folders while online
+stolnk-cli rename "draft.md" "2026-12-summary.md" --to myphone       # Rename/organize online workspace
 ```
 
 No environment variables, no API keys, no messaging apps, no cables.
@@ -26,7 +28,7 @@ When your AI agent generates a rich HTML dashboard, research report, or Markdown
 With **Stolnk** + `stolnk-push`:
 1. Every device (iOS, Android, macOS, Windows, Linux) gets a permanent inbox address: `yourname.stolnk.com` ([Download Stolnk](https://stolnk.com/download)).
 2. Tell your AI agent: *"Generate an HTML summary of today's PRs and send it to my phone."*
-3. Open Stolnk on your phone or computer → read the rendered page directly in **Received**.
+3. Open Stolnk on your phone or computer → read the rendered page directly in your workspace (root or the exact subdirectory the AI chose).
 
 ---
 
@@ -39,7 +41,6 @@ With **Stolnk** + `stolnk-push`:
 
 ### Companion URLs per Device
 - **Inbox**: `https://yourname.stolnk.com`
-- **Shared Clipboard**: `https://yourname.stolnk.com/clip` (live two-way sync across all signed-in devices & browsers)
 - **Download Links Hub**: `https://yourname.stolnk.com/link` (all active public download links in one page)
 
 ---
@@ -74,9 +75,9 @@ Copy `SKILL.md` into `.cursor/rules/stolnk-push.mdc` (or reference it in your Cu
 
 ## Example Prompts
 
-- *"Turn this analysis into a clean mobile-friendly HTML report and send it to my phone."*
+- *"Turn this analysis into a clean mobile-friendly HTML report and file it into my phone's reading folder."*
+- *"Check my iPhone's Stolnk folders, rename messy downloads cleanly, and organize them by project."*
 - *"Summarize the git diff into Markdown and push it to `ryan.stolnk.com`."*
-- *"Export this chart as a standalone HTML file and send it to my Android / iPhone / Mac."*
 
 ---
 
@@ -95,7 +96,7 @@ Copy `SKILL.md` into `.cursor/rules/stolnk-push.mdc` (or reference it in your Cu
 - **零配置**：不需要设环境变量、不需要 API Key，装完 Skill 即可用。
 - **全平台互通 & 自动升级传输**：本机安装了 Stolnk 桌面端时，AI 会自动优先调用桌面端 CLI——支持**局域网满速直连**与**同账号跨网 STUN P2P 直连**（不耗中转流量）、**端到端加密**、**20 GB 大文件**、**文件夹自动打包**，且直接复用默认收件箱。
 - **未装桌面端无缝兜底**：自动回退到系统自带的 `curl`（≤ 95 MiB），任意终端即刻可用。
-- **原生移动端阅读 & 配套入口**：HTML 报告在手机上直接按网页渲染，Markdown 自动排版；同时配套 `yourname.stolnk.com/clip`（共享剪贴板）与 `yourname.stolnk.com/link`（下载链接汇总页）。
+- **原生移动端阅读 & 配套入口**：HTML 报告在手机上直接按网页渲染，Markdown 自动排版；同时配套 `yourname.stolnk.com/link`（下载链接汇总页）。
 
 ### 快速使用
 1. 在 iPhone / Android / Mac / Windows / Linux 安装 [Stolnk](https://stolnk.com/download)，选一个专属收件地址 `yourname.stolnk.com`。
