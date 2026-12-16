@@ -39,12 +39,21 @@ if [[ ! -f "$FILE_PATH" ]]; then
   exit 1
 fi
 
-# Check 95 MiB limit (99,614,720 bytes)
+# Prefer local stolnk-cli when available (supports E2EE, LAN/P2P, and files up to 20 GB).
+if command -v stolnk-cli >/dev/null 2>&1; then
+  CLI_ARGS=(send "$FILE_PATH" --to "$INBOX_RAW")
+  if [[ -n "${STOLNK_PASSWORD:-}" ]]; then
+    CLI_ARGS+=(--password "$STOLNK_PASSWORD")
+  fi
+  exec stolnk-cli "${CLI_ARGS[@]}"
+fi
+
+# Fallback: Check 95 MiB limit (99,614,720 bytes) for anonymous curl route.
 MAX_BYTES=$((95 * 1024 * 1024))
 FILE_SIZE=$(wc -c < "$FILE_PATH" | tr -d ' ')
 if [[ "$FILE_SIZE" -gt "$MAX_BYTES" ]]; then
   echo "Error: File is $((FILE_SIZE / 1024 / 1024)) MiB, exceeding the 95 MiB terminal limit." >&2
-  echo "Tip: Open the inbox URL in a browser to send larger files (up to 20 GB)." >&2
+  echo "Tip: Install stolnk-cli or open the inbox URL in a browser to send larger files (up to 20 GB)." >&2
   exit 1
 fi
 
@@ -57,11 +66,20 @@ else
   INBOX_URL="https://${INBOX_RAW}.stolnk.com"
 fi
 
-CURL_ARGS=(--fail-with-body -sS)
-if [[ -n "${STOLNK_PASSWORD:-}" ]]; then
-  CURL_ARGS+=(-F "password=${STOLNK_PASSWORD}")
+# Escape backslashes and double quotes so curl -F handles filenames containing ';' or ','.
+ESCAPED_PATH="${FILE_PATH//\\/\\\\}"
+ESCAPED_PATH="${ESCAPED_PATH//\"/\\\"}"
+
+CURL_ARGS=(-sS)
+if curl --help all 2>/dev/null | grep -q -- '--fail-with-body'; then
+  CURL_ARGS+=(--fail-with-body)
+else
+  CURL_ARGS+=(-f)
 fi
-CURL_ARGS+=(-F "file=@${FILE_PATH}" "$INBOX_URL")
+if [[ -n "${STOLNK_PASSWORD:-}" ]]; then
+  CURL_ARGS+=(--form-string "password=${STOLNK_PASSWORD}")
+fi
+CURL_ARGS+=(-F "file=@\"${ESCAPED_PATH}\"" "$INBOX_URL")
 
 curl "${CURL_ARGS[@]}"
 echo
